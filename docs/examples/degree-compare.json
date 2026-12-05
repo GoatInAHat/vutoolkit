@@ -1,0 +1,55 @@
+{
+  "basedOn": "Synthetic planning fixture; not a real student or official curriculum",
+  "catalog": [
+    {
+      "course": "CS 3251",
+      "prerequisite": {"kind": "all", "items": []},
+      "offerings": {"2027-spring": "listed", "2027-fall": "listed"}
+    },
+    {
+      "course": "CS 4959",
+      "prerequisite": {"kind": "course", "course": "CS 3251"},
+      "offerings": {"2027-fall": "listed", "2028-spring": "not-offered"}
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "campus", "label": "Campus first", "target": "2027-fall",
+      "minimumDegreeCredits": 4, "requirementCoverage": "confirmed",
+      "terms": [
+        {"term": "2027-spring", "location": "campus", "residence": "counts"},
+        {"term": "2027-fall", "location": "campus", "residence": "counts"}
+      ],
+      "attempts": [
+        {"course": "CS 3251", "term": "2027-spring", "state": "planned", "credits": 3},
+        {"course": "CS 4959", "term": "2027-fall", "state": "planned", "credits": 1}
+      ],
+      "buckets": [
+        {"id": "seminar", "label": "Seminar", "verification": "confirmed", "courses": ["CS 4959"],
+         "allocations": [{"course": "CS 4959", "verification": "confirmed"}]}
+      ],
+      "residency": {"minimumTerms": 2, "lastTerms": 2}
+    },
+    {
+      "id": "study-away", "label": "Study away first", "target": "2028-spring",
+      "minimumDegreeCredits": 16,
+      "terms": [
+        {"term": "2027-spring", "location": "abroad", "studyAwayApproval": "pending", "residence": "pending"},
+        {"term": "2027-fall", "location": "campus", "residence": "counts"},
+        {"term": "2028-spring", "location": "campus", "residence": "counts"}
+      ],
+      "attempts": [
+        {"course": "FNTM 0915", "term": "2027-spring", "state": "placeholder", "credits": 12},
+        {"course": "LANG 1234", "term": "2027-spring", "state": "planned", "credits": 6, "credentialCredit": "pending"},
+        {"course": "CS 3251", "term": "2027-fall", "state": "planned", "credits": 3},
+        {"course": "CS 4959", "term": "2028-spring", "state": "planned", "credits": 1}
+      ],
+      "buckets": [
+        {"id": "seminar", "label": "Seminar", "verification": "confirmed", "courses": ["CS 4959"],
+         "allocations": [{"course": "CS 4959", "verification": "confirmed"}]}
+      ],
+      "abroadMinimums": [{"term": "2027-spring", "minimumCredits": 12}],
+      "residency": {"minimumTerms": 2, "lastTerms": 2}
+    }
+  ]
+}

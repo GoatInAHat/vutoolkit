@@ -14,6 +14,7 @@ every per-browser manifest difference — MV2 against MV3, `background.scripts` 
 | `courses.search` | native | native | native |
 | `courses.sections` | native | native | native |
 | `degree.audit` | native | native | native |
+| `degree.compare` | native | native | native |
 | `degree.graph` | native | native | native |
 | `degree.options` | native | native | native |
 | `grades.whatif` | native | native | native |

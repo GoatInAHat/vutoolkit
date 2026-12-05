@@ -102,11 +102,11 @@
       "state": "generated"
     },
     "COVERAGE.md": {
-      "sha256": "f76ff08eb2c7ddefdaeb33b5d9605510cea3ad23083d99e0ddaa48f4df34c769",
+      "sha256": "fc396224c942d58db3a2c99276e0d4f2a8ac87e03ea68e4fc4baffb32919ce16",
       "state": "generated"
     },
     "dev.toolfactory/coverage.json": {
-      "sha256": "8a2cc2abe00884e0197a4039b5ed1f02b84f31c47955236e1ec6e410b722a95c",
+      "sha256": "76d851a71b21d1f8063c011c2c6b2b1e28b55edb67a75e6cbb9673a7da0720cc",
       "state": "generated"
     },
     "dev.toolfactory/inspector.json": {
@@ -193,7 +193,7 @@
       "state": "generated"
     },
     "hosts/browser/TARGETS.md": {
-      "sha256": "d4f5bef5883cb4c837ccbe9a2d0c55b91b6d85a1485e6e59747f1a576e0d1026",
+      "sha256": "214c44810d3d22987b3dd51b794b8dd0dc5d066bf444a17d3a011426a5e71668",
       "state": "generated"
     },
     "hosts/browser/tests/background.test.ts": {
@@ -243,7 +243,7 @@
       "state": "generated"
     },
     "hosts/openclaw/openclaw.plugin.json": {
-      "sha256": "78721e1c6937659ed744e1ab52d91abe3f8bcacdfdfb44098f2bbd9328bb6999",
+      "sha256": "69d6ffbe1b285dd705a8dd3164204cf80eb577c650277595558f17095c8e5855",
       "state": "generated",
       "keys": [
         "id",
@@ -294,15 +294,15 @@
       ]
     },
     "hosts/openclaw/README.md": {
-      "sha256": "e0aaf9702389f92669188fb17490f88e049a776142d1f6c9992ed66e23e40381",
+      "sha256": "42fe3dc2a2ad17e80997142743e02fa50b63cdb2609c4c4be29ee1a2c3f6d2a8",
       "state": "generated"
     },
     "hosts/openclaw/skills/vutoolkit/SKILL.md": {
-      "sha256": "7c7ba375ecc52416fb065dc26c1bb92a3334cc4877a0ae572b8b046e9a259bed",
+      "sha256": "e31d24010622adb6cb14c9a5d69a67a2861250ca322e85a7c004e0db9264592c",
       "state": "generated"
     },
     "hosts/openclaw/src/index.test.ts": {
-      "sha256": "d523251c9957824969bb2d7ce0d906b4d2c0799aabda0343aa8cbe88dcc4aeff",
+      "sha256": "c99e56193e9164d12cbe94010fe6f7f3c389f5a3c45cb4a0056bdd5fd7d41ad9",
       "state": "generated"
     },
     "hosts/openclaw/src/index.ts": {
@@ -354,7 +354,7 @@
       ]
     },
     "skills/vutoolkit/SKILL.md": {
-      "sha256": "658d02440baf45fb51e16c1005122c4954696943ddbad4e64b121f613eca1eb3",
+      "sha256": "eeec42942fc8c99bda72c906611a84f80538d6ce327f7d9ec8ae8e3921d77241",
       "state": "generated",
       "regions": [
         {
@@ -440,7 +440,7 @@
       "state": "generated"
     },
     "web/src/ops.json": {
-      "sha256": "204f0a2b06c8e5304bc52924293ecc14b55eb78c616b4aa16abdd0dda33d94c9",
+      "sha256": "c176fe3a723204d36a001b343c47e60e2cb8fa8e76cde097f2512b2f7b45028f",
       "state": "generated"
     },
     "web/src/schema-form.tsx": {

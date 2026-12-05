@@ -73,6 +73,14 @@ Arguments: `timeoutSeconds`.
 
 `vutoolkit degree.audit --json '<arguments>'` prints a JSON result. MCP tool `degree.audit` on server `vutoolkit` returns the same result as `structuredContent`.
 
+### degree.compare
+
+Compare supplied semester-by-semester degree scenarios, including transfers and study abroad. Checks dated prerequisites and corequisites, course offerings, credit allocations, residency and approval gates. Read-only; does not generate an official YES what-if audit or fetch missing facts.
+
+Arguments: `basedOn`, `catalog`, `scenarios`.
+
+`vutoolkit degree.compare --json '<arguments>'` prints a JSON result. MCP tool `degree.compare` on server `vutoolkit` returns the same result as `structuredContent`.
+
 ### degree.graph
 
 Build a directed graph from the authenticated student's official YES audit, including all current requirement groups/lines, satisfying courses and optional planner courses. Official course alternatives load separately via degree.options; this does not invent degree rules. Pass timeoutSeconds: 300 when a sign-in may be needed (integer 1-570; whole-call deadline).
@@ -91,7 +99,7 @@ Arguments: `reportSequence`, `entrySequence`, `timeoutSeconds`.
 
 ### grades.whatif
 
-GPA projection: apply hypothetical grades (replacing posted ones, filling unposted ones) and report per-term and cumulative GPAs. Uses the student's live YES record unless a transcript is passed. Pass timeoutSeconds: 300 when a sign-in may be needed (integer 1-570; whole-call deadline).
+GPA projection: apply hypothetical grades to individual course attempts and report per-term and cumulative GPAs. When a course appears more than once, supply its exact transcript term to select one attempt. Uses the student's live YES record unless a transcript is passed. Preserves the transcript's GPA-hour allocations; does not predict repeat grade replacement. Pass timeoutSeconds: 300 when a sign-in may be needed (integer 1-570; whole-call deadline).
 
 Arguments: `transcript`, `hypotheticals`, `timeoutSeconds`.
 

@@ -76,7 +76,7 @@ export function buildDegreeGraph(request: PlannerRequest) {
     const node = nodes.get(id)!; if (completed.has(id)) continue;
     const prerequisites = course.prerequisites ? expand(course.prerequisites, new Set([id])) : [{ courses: [], plannedCourses: [], unresolved: [`Unverified prerequisites: ${id}`] }];
     const ranked = rankAlternatives(prerequisites), best = ranked[0];
-    node.state = planned.has(id) ? "planned" : !best || best.unresolved.length ? "unknown" : best.courses.length ? "blocked" : "available";
+    node.state = planned.has(id) ? "planned" : !best || best.unresolved.length ? "unknown" : best.courses.length || best.plannedCourses.length ? "blocked" : "available";
     // A preference-weighted favorite is not necessarily the credit minimum. Unknown
     // alternatives also prevent proving a minimum, even when a known path exists.
     if (ranked.length && ranked.every((alternative) => alternative.creditsComplete && !alternative.unresolved.length)) {

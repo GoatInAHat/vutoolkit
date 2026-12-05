@@ -252,10 +252,14 @@ const authored: Operation[] = [
   operation({
     name: "grades.whatif",
     description:
-      "GPA projection: apply hypothetical grades (replacing posted ones, filling unposted ones) and report per-term and cumulative GPAs. Uses the student's live YES record unless a transcript is passed.",
+      "GPA projection: apply hypothetical grades to individual course attempts and report per-term and cumulative GPAs. When a course appears more than once, supply its exact transcript term to select one attempt. Uses the student's live YES record unless a transcript is passed. Preserves the transcript's GPA-hour allocations; does not predict repeat grade replacement.",
     input: z.object({
       transcript: transcriptSchema.optional().describe("Omit to use the live YES record"),
-      hypotheticals: z.array(z.object({ course: z.string(), grade: z.string() })).default([]),
+      hypotheticals: z.array(z.object({
+        course: z.string(),
+        grade: z.string(),
+        term: z.string().min(1).optional().describe("Exact transcript term, required to distinguish repeated attempts of a course"),
+      })).default([]),
     }),
     output: z.object({
       terms: z.array(z.object({ term: z.string(), gpa: z.number().nullable(), gpaCredits: z.number(), qualityPoints: z.number(), changed: z.boolean() })),

@@ -106,10 +106,33 @@ export function gpa(courses: CourseRecord[], scale: GradeScale = DEFAULT_SCALE):
 
 /** Apply what-if grades onto a transcript: replaces posted grades and fills unposted ones. */
 function withHypotheticals(transcript: Transcript, hypotheticals: HypotheticalGrade[]): Transcript {
-  const byCourse = new Map(hypotheticals.map((h) => [h.course, h.grade]));
-  const terms = transcript.terms.map((t) => ({
+  if (!hypotheticals.length) return transcript;
+  const attempts = new Map<string, { term: string; termIndex: number; courseIndex: number }[]>();
+  transcript.terms.forEach((term, termIndex) => term.courses.forEach((course, courseIndex) => {
+    const matches = attempts.get(course.course) ?? [];
+    matches.push({ term: term.term, termIndex, courseIndex });
+    attempts.set(course.course, matches);
+  }));
+  const replacements = new Map<string, string>();
+  for (const h of hypotheticals) {
+    const courseAttempts = attempts.get(h.course);
+    if (!courseAttempts) throw new GpaError(`hypothetical for unknown course ${h.course}`);
+    const matches = h.term === undefined ? courseAttempts : courseAttempts.filter((a) => a.term === h.term);
+    if (matches.length === 0) throw new GpaError(`no attempt of ${h.course} in term "${h.term}"`);
+    if (matches.length > 1) throw new GpaError(h.term === undefined
+      ? `multiple attempts of ${h.course}; specify an exact transcript term`
+      : `multiple attempts of ${h.course} in term "${h.term}"; cannot select one`);
+    const { termIndex, courseIndex } = matches[0]!;
+    const key = `${termIndex}:${courseIndex}`;
+    if (replacements.has(key)) throw new GpaError(`duplicate hypothetical for ${h.course} in term "${matches[0]!.term}"`);
+    replacements.set(key, h.grade);
+  }
+  const terms = transcript.terms.map((t, ti) => ({
     ...t,
-    courses: t.courses.map((c) => (byCourse.has(c.course) ? { ...c, grade: byCourse.get(c.course) } : c)),
+    courses: t.courses.map((c, ci) => {
+      const grade = replacements.get(`${ti}:${ci}`);
+      return grade === undefined ? c : { ...c, grade };
+    }),
   }));
   return { ...transcript, terms };
 }
@@ -117,9 +140,6 @@ function withHypotheticals(transcript: Transcript, hypotheticals: HypotheticalGr
 export function whatIf(transcript: Transcript, hypotheticals: HypotheticalGrade[]): WhatIfProjection {
   const scale = scaleOf(transcript);
   const adjusted = withHypotheticals(transcript, hypotheticals);
-  const known = new Set(transcript.terms.flatMap((t) => t.courses.map((c) => c.course)));
-  for (const h of hypotheticals)
-    if (!known.has(h.course)) throw new GpaError(`hypothetical for unknown course ${h.course}`);
   const terms: TermProjection[] = adjusted.terms.map((t, i) => {
     const before = transcript.terms[i]!;
     return {

@@ -142,3 +142,11 @@ describe("prerequisite planning", () => {
     expect(buildDegreeGraph({ courses: [], requirements: [{ id: "done", satisfied: true, expression: { kind: "unknown", text: "not used" } }] }).modelOptimal).toBe(false);
   });
 });
+
+it("does not report a course available now when its prerequisite is only planned", () => {
+  const result = buildDegreeGraph({ planned: ["CS 2201"], courses: [
+    { course: "CS 2201", prerequisites: { kind: "all", items: [] } },
+    { course: "CS 3251", prerequisites: parsePrerequisites("CS 2201") },
+  ] });
+  expect(result.nodes.find((node) => node.id === "CS 3251")?.state).toBe("blocked");
+});
