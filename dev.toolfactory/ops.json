@@ -704,6 +704,7 @@
                         "maxLength": 160
                       },
                       "allocations": {
+                        "default": [],
                         "maxItems": 60,
                         "type": "array",
                         "items": {

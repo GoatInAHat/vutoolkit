@@ -3,7 +3,8 @@ import { prerequisiteSchema } from "./schemas.js";
 import type { RequirementExpression } from "./planner.js";
 
 const term = z.string().regex(/^20\d{2}-(spring|summer|fall)$/);
-const course = z.string().trim().min(1).max(32).transform((s) => s.toUpperCase().replace(/[ -]+/g, " "));
+const course = z.string().trim().min(1).max(32);
+const canonicalCourse = (code: string) => code.trim().toUpperCase().replace(/[ -]+/g, " ");
 const label = z.string().trim().min(1).max(160);
 const credits = z.number().min(0).max(200).multipleOf(0.25);
 const verification = z.enum(["confirmed", "pending"]);
@@ -62,7 +63,7 @@ function index<T>(items: T[], key: (x: T) => string, what: string) {
   return rows;
 }
 function expression(e: RequirementExpression, get: (code: string) => Evidence): Evidence {
-  if (e.kind === "course") return get(course.parse(e.course));
+  if (e.kind === "course") return get(canonicalCourse(e.course));
   if (e.kind === "unknown") return "pending";
   const results = e.items.map((child) => expression(child, get)).sort(descending);
   return e.kind === "any" ? results[0] ?? "missing" : results.at(-1) ?? "confirmed";
@@ -77,10 +78,27 @@ function base(a: Attempt): Evidence {
 }
 function expressionCourses(e?: RequirementExpression): string[] {
   if (!e || e.kind === "unknown") return [];
-  return e.kind === "course" ? [course.parse(e.course)] : e.items.flatMap(expressionCourses);
+  return e.kind === "course" ? [canonicalCourse(e.course)] : e.items.flatMap(expressionCourses);
 }
 
-export function compareDegreeScenarios(input: Input) {
+export function compareDegreeScenarios(raw: Input) {
+  // Normalize in the engine, not with a Zod transform: the OpenClaw adapter
+  // must be able to export the input to JSON Schema in strict mode.
+  const input: Input = {
+    ...raw,
+    catalog: raw.catalog.map((c) => ({ ...c, course: canonicalCourse(c.course) })),
+    scenarios: raw.scenarios.map((p) => ({
+      ...p,
+      attempts: p.attempts.map((a) => ({
+        ...a, course: canonicalCourse(a.course),
+        equivalency: a.equivalency && { ...a.equivalency, course: canonicalCourse(a.equivalency.course) },
+      })),
+      buckets: p.buckets.map((b) => ({
+        ...b, courses: b.courses?.map(canonicalCourse),
+        allocations: b.allocations.map((a) => ({ ...a, course: canonicalCourse(a.course) })),
+      })),
+    })),
+  };
   const catalog = index(input.catalog, (c) => c.course, "catalog course");
   index(input.scenarios, (s) => s.id, "scenario ID");
   return {

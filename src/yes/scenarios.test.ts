@@ -85,6 +85,12 @@ describe("degree.compare", () => {
     p.terms[0]!.residence = "pending";
     expect(run(data).findings.some((x) => x.code === "residency" && x.severity === "pending")).toBe(true);
   });
+  it("exports the strict adapter schema and normalizes human-entered course codes", () => {
+    expect(() => scenarioInputSchema.toJSONSchema()).not.toThrow();
+    const data = model();
+    data.scenarios[0]!.attempts[1]!.course = "cs-3251";
+    expect(run(data).verdict).toBe("consistent");
+  });
   it("can compare two programs with distinct requirements through the registered operation", async () => {
     const data = model();
     const p = data.scenarios[0]!;
