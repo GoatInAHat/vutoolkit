@@ -28,6 +28,7 @@
       "vutoolkit_courses_search",
       "vutoolkit_courses_sections",
       "vutoolkit_degree_audit",
+      "vutoolkit_degree_compare",
       "vutoolkit_degree_graph",
       "vutoolkit_degree_options",
       "vutoolkit_grades_whatif",

@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useId, useRef, useState } from "react"
 import * as d3 from "d3"
+import { ScenarioCompare } from "./ScenarioCompare"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -16,19 +17,20 @@ const courseIdentity = (course: Obj) => ({
   course: String(typeof course.course === "string" ? course.course : course.label ?? course.displayName),
 })
 const clock = (minutes: number) => `${Math.floor(minutes / 60).toString().padStart(2, "0")}:${(minutes % 60).toString().padStart(2, "0")}`
-const colors: Record<string, string> = { completed: "#15803d", satisfied: "#15803d", waived: "#15803d", planned: "#2563eb", "in-progress": "#0891b2", needed: "#d97706", blocked: "#d97706", available: "#059669", unknown: "#64748b", official: "#7c3aed" }
-function DegreeCanvas({ graph, onSelect }: { graph: Graph; onSelect: (node: Node) => void }) {
+const colors: Record<string, string> = { confirmed: "#15803d", projected: "#2563eb", pending: "#d97706", missing: "#b91c1c", completed: "#15803d", satisfied: "#15803d", waived: "#15803d", planned: "#2563eb", "in-progress": "#0891b2", needed: "#d97706", blocked: "#d97706", available: "#059669", unknown: "#64748b", official: "#7c3aed" }
+export function DegreeCanvas({ graph, onSelect }: { graph: Graph; onSelect: (node: Node) => void }) {
   const svg = useRef<SVGSVGElement>(null)
+  const marker = useId().replace(/[^a-zA-Z0-9_-]/g, "")
   useEffect(() => {
     if (!svg.current) return
     const root = d3.select(svg.current); root.selectAll("*").remove()
     const nodes = graph.nodes.map((n) => ({ ...n })), edges = graph.edges.map((e) => ({ ...e }))
     const width = 900, height = 620
     root.attr("viewBox", `0 0 ${width} ${height}`)
-    root.append("defs").append("marker").attr("id", "degree-arrow").attr("viewBox", "0 -5 10 10").attr("refX", 24).attr("markerWidth", 5).attr("markerHeight", 5).attr("orient", "auto").append("path").attr("d", "M0,-5L10,0L0,5").attr("fill", "#94a3b8")
+    root.append("defs").append("marker").attr("id", `degree-arrow-${marker}`).attr("viewBox", "0 -5 10 10").attr("refX", 24).attr("markerWidth", 5).attr("markerHeight", 5).attr("orient", "auto").append("path").attr("d", "M0,-5L10,0L0,5").attr("fill", "#94a3b8")
     const layer = root.append("g")
     root.call(d3.zoom<SVGSVGElement, unknown>().scaleExtent([0.15, 5]).on("zoom", (event) => layer.attr("transform", event.transform)))
-    const lines = layer.append("g").selectAll("line").data(edges).join("line").attr("stroke", "#94a3b8").attr("stroke-opacity", 0.45).attr("marker-end", "url(#degree-arrow)")
+    const lines = layer.append("g").selectAll("line").data(edges).join("line").attr("stroke", "#94a3b8").attr("stroke-opacity", 0.45).attr("marker-end", `url(#degree-arrow-${marker})`)
     const group = layer.append("g").selectAll<SVGGElement, Node>("g").data(nodes).join("g").attr("tabindex", 0).attr("role", "button").attr("aria-label", (n) => `${n.label}, ${n.state}`).style("cursor", "pointer").on("click", (_, n) => onSelect(n)).on("keydown", (event, n) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onSelect(n) } })
     group.append("circle").attr("r", (n) => n.kind === "course" ? 10 : 14).attr("fill", (n) => colors[n.state] ?? "#64748b").attr("stroke", (n) => n.rank === 1 ? "#facc15" : "white").attr("stroke-width", (n) => n.rank === 1 ? 3 : 1)
     group.append("text").text((n) => n.label.length > 34 ? `${n.label.slice(0, 32)}…` : n.label).attr("x", 17).attr("dy", 4).attr("font-size", 10).attr("fill", "currentColor")
@@ -37,7 +39,7 @@ function DegreeCanvas({ graph, onSelect }: { graph: Graph; onSelect: (node: Node
     group.call(d3.drag<SVGGElement, Node>().on("start", (e, n) => { if (!e.active) simulation.alphaTarget(0.3).restart(); n.fx = n.x; n.fy = n.y }).on("drag", (e, n) => { n.fx = e.x; n.fy = e.y }).on("end", (e, n) => { if (!e.active) simulation.alphaTarget(0); n.fx = null; n.fy = null }))
     simulation.on("tick", () => { lines.attr("x1", (e: any) => e.source.x).attr("y1", (e: any) => e.source.y).attr("x2", (e: any) => e.target.x).attr("y2", (e: any) => e.target.y); group.attr("transform", (n) => `translate(${n.x},${n.y})`) })
     return () => { simulation.stop() }
-  }, [graph, onSelect])
+  }, [graph, onSelect, marker])
   return <svg ref={svg} aria-label="Interactive directed degree graph. Drag nodes or zoom; select a node for details." className="h-[620px] w-full rounded-lg border bg-muted/20" />
 }
 export function PlannerPage({ run }: { run: RunOperation }) {
@@ -52,31 +54,39 @@ export function PlannerPage({ run }: { run: RunOperation }) {
   const load = () => execute("Loading your official audit…", async () => { const result = await run("degree.graph", {}); setGraph(result); setOfficial(result); if (result.nodes[0]) select(result.nodes[0]); else setSelected(null) })
   const collectCatalog = async (roots: Obj[]) => {
     const pending = [...roots], seen = new Set<string>(), all: Obj[] = [], identities = new Map<string, Obj>()
-    while (pending.length) {
+    const limit = 80
+    const failed: string[] = []
+    while (pending.length && seen.size < limit) {
       const item = pending.shift()!; if (seen.has(item.course)) continue; seen.add(item.course)
       setBusy(`Reading prerequisites: ${seen.size} courses…`)
-      const detail = await run("courses.detail", { id: item.id, offerNumber: item.offerNumber })
       identities.set(item.course, { courseId: item.id, offerNumber: item.offerNumber })
+      let detail: Obj
+      try { detail = await run("courses.detail", { id: item.id, offerNumber: item.offerNumber }) }
+      catch { failed.push(item.course); continue }
       const credits = Number(/Units:\s*(\d+(?:\.\d+)?)/.exec(detail.text)?.[1])
       all.push({ course: item.course, description: detail.description ?? "", ...(Number.isFinite(credits) ? { credits } : {}), prerequisites: detail.prerequisites })
       const references: string[] = []
       const visit = (e: Obj) => { if (e.kind === "course") references.push(e.course); else if (Array.isArray(e.items)) e.items.forEach(visit) }
       visit(detail.prerequisites)
       for (const code of references) if (!seen.has(code) && !pending.some((c) => c.course === code)) {
-        const found = await run("courses.search", { keywords: code })
-        const match = found.courses.find((c: Obj) => c.course === code)
-        if (match) pending.push(courseIdentity(match))
+        if (pending.length + seen.size >= limit) { failed.push(code); continue }
+        try {
+          const found = await run("courses.search", { keywords: code })
+          const match = found.courses.find((c: Obj) => c.course === code)
+          if (match) pending.push(courseIdentity(match))
+          else failed.push(code)
+        } catch { failed.push(code) }
       }
     }
-    return { all, identities }
+    return { all, identities, incomplete: pending.length > 0 || failed.length > 0 }
   }
   const prerequisiteMap = (course: Obj) => execute("Following prerequisite alternatives…", async () => {
     const goal = courseIdentity(course)
-    const { all, identities } = await collectCatalog([goal])
+    const { all, identities, incomplete } = await collectCatalog([goal])
     const completed = official?.nodes.filter((n) => n.state === "completed").map((n) => n.label) ?? []
     const planned = official?.nodes.filter((n) => n.state === "planned").map((n) => n.label) ?? []
     const result = await run("planner.graph", { courses: all, completed, planned, goals: [goal.course] })
-    setGraph({ ...result, nodes: result.nodes.map((node: Node) => ({ ...node, metadata: identities.get(node.label) })) }); setSelected(null); setOptions([]); setMetadata(null); setSections(null); setProfessors({})
+    setGraph({ ...result, ...(incomplete ? { note: "Some prerequisites or catalog entries could not be loaded; verify the missing entries in YES.", modelOptimal: false } : {}), nodes: result.nodes.map((node: Node) => ({ ...node, metadata: identities.get(node.label) })) }); setSelected(null); setOptions([]); setMetadata(null); setSections(null); setProfessors({})
   })
   const rankOfficialRequirements = () => execute("Reading official requirement alternatives…", async () => {
     if (!official) return
@@ -89,7 +99,7 @@ export function PlannerPage({ run }: { run: RunOperation }) {
     const requirements: Obj[] = [], roots: Obj[] = []
     for (const line of lines) {
       setBusy(`Reading official alternatives: ${requirements.length + 1} of ${lines.length} requirements…`)
-      if (line.kind !== "line" || !line.hasPossibleCourses || line.reportSequence === undefined || line.entrySequence === undefined || line.coursesNeeded !== 1 || line.unitsNeeded !== undefined) {
+      if (line.kind !== "line" || !line.hasPossibleCourses || line.reportSequence === undefined || line.entrySequence === undefined || line.coursesNeeded !== 1 || (line.unitsNeeded ?? 0) > 0) {
         requirements.push({ id: line.id, label: line.label, expression: { kind: "unknown", text: `Official requirement needs a constraint this planner cannot safely translate: ${line.label}` } })
         continue
       }
@@ -100,11 +110,11 @@ export function PlannerPage({ run }: { run: RunOperation }) {
         else { roots.push(...usable); requirements.push({ id: line.id, label: line.label, expression: { kind: "any", items: usable.map((choice) => ({ kind: "course", course: choice.course })) } }) }
       } catch (e) { requirements.push({ id: line.id, label: line.label, expression: { kind: "unknown", text: `Could not retrieve official alternatives for ${line.label}: ${e instanceof Error ? e.message : String(e)}` } }) }
     }
-    const { all, identities } = await collectCatalog(roots)
+    const { all, identities, incomplete } = await collectCatalog(roots)
     const completed = official.nodes.filter((node) => node.state === "completed").map((node) => node.label)
     const planned = official.nodes.filter((node) => node.state === "planned").map((node) => node.label)
     const result = await run("planner.graph", { courses: all, completed, planned, requirements })
-    setGraph({ ...result, nodes: result.nodes.map((node: Node) => ({ ...node, metadata: identities.get(node.label) })) }); setSelected(null); setOptions([]); setMetadata(null); setSections(null); setProfessors({})
+    setGraph({ ...result, ...(incomplete ? { note: "Some prerequisites or catalog entries could not be loaded; verify the missing entries in YES.", modelOptimal: false } : {}), nodes: result.nodes.map((node: Node) => ({ ...node, metadata: identities.get(node.label) })) }); setSelected(null); setOptions([]); setMetadata(null); setSections(null); setProfessors({})
   })
   const expandOptions = (node: Node) => execute("Loading official alternatives…", async () => {
     const courses = (await run("degree.options", { reportSequence: node.reportSequence, entrySequence: node.entrySequence })).courses as Obj[]
@@ -128,7 +138,8 @@ export function PlannerPage({ run }: { run: RunOperation }) {
     setProfessors({})
   })
   return <div className="flex flex-col gap-5">
-    <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-2xl font-semibold">Your path through Vanderbilt</h2><p className="text-sm text-muted-foreground">Official degree requirements, your planner, and every discovered prerequisite branch.</p></div><div className="flex gap-2"><Button variant="outline" onClick={rankOfficialRequirements} disabled={!official || !!busy}>Rank official requirement paths</Button><Button onClick={load} disabled={!!busy}>{official ? "Refresh audit" : "Load my degree audit"}</Button></div></div>
+    <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-2xl font-semibold">Your path through Vanderbilt</h2><p className="text-sm text-muted-foreground">Official degree requirements, your planner, and every discovered prerequisite branch.</p></div><div className="flex gap-2"><Button variant="outline" onClick={rankOfficialRequirements} disabled={!official || !!busy}>Rank official requirement paths</Button><Button onClick={load} disabled={!!busy}>{official ? "Reload saved audit" : "Load my degree audit"}</Button></div></div>
+    <ScenarioCompare run={run} />
     {busy && <p role="status" className="text-sm">{busy}</p>}{error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
     <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); execute("Searching the catalog…", async () => setCourseResults((await run("courses.search", { keywords: courseSearch })).courses)) }}><Input aria-label="Search official course catalog" value={courseSearch} onChange={(e) => setCourseSearch(e.target.value)} placeholder="Explore a course, e.g. CS 3251" /><Button type="submit" variant="secondary" disabled={!!busy || courseSearch.length < 3}>Find courses</Button></form>
     {courseResults.length > 0 && <div className="flex flex-wrap gap-2">{courseResults.map((c) => <Button key={c.id} variant="outline" disabled={!!busy} onClick={() => prerequisiteMap(c)}>{c.course} · {c.title}</Button>)}</div>}

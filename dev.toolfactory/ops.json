@@ -450,6 +450,512 @@
       }
     },
     {
+      "name": "degree.compare",
+      "description": "Compare supplied semester-by-semester degree scenarios, including transfers and study abroad. Checks dated prerequisites and corequisites, course offerings, credit allocations, residency and approval gates. Read-only; does not generate an official YES what-if audit or fetch missing facts.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "basedOn": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "catalog": {
+            "maxItems": 250,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "course": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 32
+                },
+                "prerequisite": {
+                  "$ref": "#/$defs/__schema0"
+                },
+                "corequisite": {
+                  "$ref": "#/$defs/__schema0"
+                },
+                "offerings": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string",
+                    "pattern": "^20\\d{2}-(spring|summer|fall)$"
+                  },
+                  "additionalProperties": {
+                    "type": "string",
+                    "enum": [
+                      "listed",
+                      "typical",
+                      "unknown",
+                      "not-offered"
+                    ]
+                  }
+                },
+                "source": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              },
+              "required": [
+                "course"
+              ]
+            }
+          },
+          "scenarios": {
+            "minItems": 1,
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160
+                },
+                "target": {
+                  "type": "string",
+                  "pattern": "^20\\d{2}-(spring|summer|fall)$"
+                },
+                "minimumDegreeCredits": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 200,
+                  "multipleOf": 0.25
+                },
+                "requirementCoverage": {
+                  "default": "pending",
+                  "type": "string",
+                  "enum": [
+                    "confirmed",
+                    "pending"
+                  ]
+                },
+                "terms": {
+                  "minItems": 1,
+                  "maxItems": 24,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "term": {
+                        "type": "string",
+                        "pattern": "^20\\d{2}-(spring|summer|fall)$"
+                      },
+                      "location": {
+                        "type": "string",
+                        "enum": [
+                          "campus",
+                          "abroad",
+                          "other"
+                        ]
+                      },
+                      "studyAwayApproval": {
+                        "type": "string",
+                        "enum": [
+                          "confirmed",
+                          "pending"
+                        ]
+                      },
+                      "residence": {
+                        "default": "pending",
+                        "type": "string",
+                        "enum": [
+                          "counts",
+                          "pending",
+                          "does-not-count"
+                        ]
+                      },
+                      "maxCredits": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 200,
+                        "multipleOf": 0.25
+                      },
+                      "source": {
+                        "type": "string",
+                        "format": "uri"
+                      }
+                    },
+                    "required": [
+                      "term",
+                      "location"
+                    ]
+                  }
+                },
+                "attempts": {
+                  "maxItems": 160,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "course": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 32
+                      },
+                      "term": {
+                        "type": "string",
+                        "pattern": "^20\\d{2}-(spring|summer|fall)$"
+                      },
+                      "credits": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 200,
+                        "multipleOf": 0.25
+                      },
+                      "state": {
+                        "type": "string",
+                        "enum": [
+                          "earned",
+                          "failed",
+                          "in-progress",
+                          "planned",
+                          "placeholder"
+                        ]
+                      },
+                      "equivalency": {
+                        "type": "object",
+                        "properties": {
+                          "course": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 32
+                          },
+                          "verification": {
+                            "type": "string",
+                            "enum": [
+                              "confirmed",
+                              "pending"
+                            ]
+                          },
+                          "source": {
+                            "type": "string",
+                            "format": "uri"
+                          }
+                        },
+                        "required": [
+                          "course",
+                          "verification"
+                        ]
+                      },
+                      "credentialCredit": {
+                        "type": "string",
+                        "enum": [
+                          "confirmed",
+                          "pending"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "course",
+                      "term",
+                      "credits",
+                      "state"
+                    ]
+                  }
+                },
+                "buckets": {
+                  "maxItems": 40,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 160
+                      },
+                      "label": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 160
+                      },
+                      "minimumCredits": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 200,
+                        "multipleOf": 0.25
+                      },
+                      "minimumCourses": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 40
+                      },
+                      "courses": {
+                        "maxItems": 60,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 32
+                        }
+                      },
+                      "exclusiveGroup": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 160
+                      },
+                      "allocations": {
+                        "default": [],
+                        "maxItems": 60,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "course": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 32
+                            },
+                            "verification": {
+                              "type": "string",
+                              "enum": [
+                                "confirmed",
+                                "pending"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "course",
+                            "verification"
+                          ]
+                        }
+                      },
+                      "verification": {
+                        "type": "string",
+                        "enum": [
+                          "confirmed",
+                          "pending"
+                        ]
+                      },
+                      "source": {
+                        "type": "string",
+                        "format": "uri"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "label",
+                      "verification"
+                    ]
+                  }
+                },
+                "gates": {
+                  "default": [],
+                  "maxItems": 35,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 160
+                      },
+                      "state": {
+                        "type": "string",
+                        "enum": [
+                          "confirmed",
+                          "pending",
+                          "denied"
+                        ]
+                      },
+                      "source": {
+                        "type": "string",
+                        "format": "uri"
+                      }
+                    },
+                    "required": [
+                      "label",
+                      "state"
+                    ]
+                  }
+                },
+                "abroadMinimums": {
+                  "default": [],
+                  "maxItems": 12,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "term": {
+                        "type": "string",
+                        "pattern": "^20\\d{2}-(spring|summer|fall)$"
+                      },
+                      "minimumCredits": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 200,
+                        "multipleOf": 0.25
+                      },
+                      "disallowRetakes": {
+                        "default": true,
+                        "type": "boolean"
+                      },
+                      "source": {
+                        "type": "string",
+                        "format": "uri"
+                      }
+                    },
+                    "required": [
+                      "term",
+                      "minimumCredits"
+                    ]
+                  }
+                },
+                "residency": {
+                  "type": "object",
+                  "properties": {
+                    "minimumTerms": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 20
+                    },
+                    "lastTerms": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 20
+                    },
+                    "source": {
+                      "type": "string",
+                      "format": "uri"
+                    }
+                  },
+                  "required": [
+                    "minimumTerms",
+                    "lastTerms"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "label",
+                "target",
+                "minimumDegreeCredits",
+                "terms",
+                "attempts",
+                "buckets"
+              ]
+            }
+          }
+        },
+        "required": [
+          "catalog",
+          "scenarios"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$defs": {
+          "__schema0": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "course"
+                  },
+                  "course": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "course"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "all",
+                      "any"
+                    ]
+                  },
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/__schema0"
+                    }
+                  }
+                },
+                "required": [
+                  "kind",
+                  "items"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "unknown"
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "text"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "basedOn": {
+            "type": "string"
+          },
+          "authority": {
+            "type": "string",
+            "const": "caller-model"
+          },
+          "note": {
+            "type": "string"
+          },
+          "scenarios": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          }
+        },
+        "required": [
+          "authority",
+          "note",
+          "scenarios"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true
+      },
+      "_meta": {
+        "dev.toolfactory": {
+          "requires": []
+        }
+      }
+    },
+    {
       "name": "degree.graph",
       "description": "Build a directed graph from the authenticated student's official YES audit, including all current requirement groups/lines, satisfying courses and optional planner courses. Official course alternatives load separately via degree.options; this does not invent degree rules. Pass timeoutSeconds: 300 when a sign-in may be needed (integer 1-570; whole-call deadline).",
       "inputSchema": {
@@ -580,7 +1086,7 @@
     },
     {
       "name": "grades.whatif",
-      "description": "GPA projection: apply hypothetical grades (replacing posted ones, filling unposted ones) and report per-term and cumulative GPAs. Uses the student's live YES record unless a transcript is passed. Pass timeoutSeconds: 300 when a sign-in may be needed (integer 1-570; whole-call deadline).",
+      "description": "GPA projection: apply hypothetical grades to individual course attempts and report per-term and cumulative GPAs. When a course appears more than once, supply its exact transcript term to select one attempt. Uses the student's live YES record unless a transcript is passed. Preserves the transcript's GPA-hour allocations; does not predict repeat grade replacement. Pass timeoutSeconds: 300 when a sign-in may be needed (integer 1-570; whole-call deadline).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -650,6 +1156,11 @@
                 },
                 "grade": {
                   "type": "string"
+                },
+                "term": {
+                  "description": "Exact transcript term, required to distinguish repeated attempts of a course",
+                  "type": "string",
+                  "minLength": 1
                 }
               },
               "required": [

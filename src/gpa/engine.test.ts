@@ -45,6 +45,43 @@ describe("gpa engine (golden anchor)", () => {
     expect(() => whatIf(bad, [])).toThrow(GpaError);
   });
 
+  describe("selecting a course attempt", () => {
+    const repeated: Transcript = { terms: [
+      { term: "Fall", courses: [{ course: "CS 1000", credits: 3, grade: "C" }] },
+      { term: "Spring", courses: [{ course: "CS 1000", credits: 3 }] },
+    ] };
+
+    it("targets only the named term and leaves the original transcript untouched", () => {
+      const result = whatIf(repeated, [{ course: "CS 1000", term: "Spring", grade: "A" }]);
+      expect(result.terms.map(({ gpa, changed }) => ({ gpa, changed }))).toEqual([
+        { gpa: 2, changed: false },
+        { gpa: 4, changed: true },
+      ]);
+      expect(result.cumulative).toBe(3);
+      expect(repeated.terms[1]!.courses[0]!.grade).toBeUndefined();
+    });
+
+    it("accepts independent hypotheticals for two attempts of the same course", () => {
+      expect(whatIf(repeated, [
+        { course: "CS 1000", term: "Fall", grade: "B" },
+        { course: "CS 1000", term: "Spring", grade: "A" },
+      ]).cumulative).toBe(3.5);
+    });
+
+    it("rejects ambiguous, unmatched, and duplicate targets", () => {
+      expect(() => whatIf(repeated, [{ course: "CS 1000", grade: "A" }])).toThrow(/multiple attempts.*exact transcript term/);
+      expect(() => whatIf(repeated, [{ course: "CS 1000", term: "Summer", grade: "A" }])).toThrow(/no attempt.*Summer/);
+      expect(() => whatIf(repeated, [
+        { course: "CS 1000", term: "Spring", grade: "A" },
+        { course: "CS 1000", term: "Spring", grade: "B" },
+      ])).toThrow(/duplicate hypothetical.*Spring/);
+      const twiceInTerm: Transcript = { terms: [{ term: "Fall", courses: [
+        ...repeated.terms[0]!.courses, ...repeated.terms[0]!.courses,
+      ] }] };
+      expect(() => whatIf(twiceInTerm, [{ course: "CS 1000", term: "Fall", grade: "A" }])).toThrow(/cannot select one/);
+    });
+  });
+
   it("yields null, not zero, for terms with no GPA-bearing credits", () => {
     const empty: Transcript = {
       terms: [{ term: "X", courses: [{ course: "C", credits: 2, grade: "P" }] }],

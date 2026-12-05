@@ -68,3 +68,7 @@ Added 2026-09-27; the original brief above is unchanged. See [ACCEPTANCE.md](ACC
 - **Bounded versus the broad planning goal:** the graph preserves official audit requirements and lazily fetches their alternatives; `planner.graph` can exhaustively rank a supplied AND/OR requirement model with known prerequisite metadata. It does not establish that a caller supplied every official constraint, resolve arbitrary prerequisite prose, or automatically derive preference weights from the student's email/research history. Unknowns and search truncation remain explicit.
 - **Generated, not proof of delivery:** the 26-operation, eight-surface Tool Factory coverage map describes exposure. It does not prove npm/ClawHub publication, a browser-store listing, a running host update, or successful authentication on a second student's account.
 - **Deliberately excluded:** automatic enrollment in classes, changes to official degree/planner records, unsupported password-only services, and account-security changes during read-only testing. The original request explicitly substitutes cart selection for VandyScheduler's enrollment action.
+
+## Degree scenario comparison
+
+The read-only `degree.compare` operation and Degree planner scenario panel compare dated plans across programs, including study abroad and transfer. They validate supplied rules and show conditional credit and approval gates; they do not generate a new official audit or select a degree on a student's behalf. See [the scenario guide](DEGREE-SCENARIOS.md).
