@@ -25,6 +25,7 @@ import { CookieJar } from "./http/session-fetch.js";
 import { requestWithSession, vaultStore, withSession } from "./http/with-session.js";
 import { brightspaceFetch, isBrightspace } from "./http/brightspace.js";
 import { fileText, looksBinary } from "./http/file-text.js";
+import { browserOwaOperations } from "./owa/browser-host.js";
 
 const idp = z.enum(["vanderbilt", "microsoft"]);
 const transcriptSchema = z.object({
@@ -273,4 +274,8 @@ const authored: Operation[] = [
   }),
 ];
 
-export const operations = authored.map((op) => withCallerBudget(op));
+/**
+ * Outlook mail and calendar (owa.*, mail.*, calendar.view) on the signed-in browser over CDP, the
+ * same browser the sign-in ceremonies use. VUTOOLKIT_OWA=0 leaves them out.
+ */
+export const operations = [...authored.map((op) => withCallerBudget(op)), ...browserOwaOperations()];

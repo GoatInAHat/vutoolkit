@@ -36,6 +36,11 @@ if (process.env.VUTOOLKIT_BROWSER !== "0") {
         writes,
         timeZone: process.env.VUTOOLKIT_OWA_TIMEZONE || undefined,
       });
+      // Replace the core versions (CDP transport, src/owa/browser-host.ts) with the kit's own.
+      for (const name of new Set(owa.map((o) => o.name))) {
+        const at = operations.findIndex((o) => o.name === name);
+        if (at >= 0) operations.splice(at, 1);
+      }
       operations.push(...owa);
       log(`owa: ${owa.length} tools ready (writes ${writes ? "on" : "off"})`);
     }

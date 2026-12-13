@@ -74,7 +74,7 @@
       "state": "generated"
     },
     ".github/workflows/release.yml": {
-      "sha256": "51632bb6f122ac66da29398726dc6860af9191c1af1d329a586cd63af75aacdc",
+      "sha256": "2269ba9476cb129d61d9d368956ffbd7f8db17003e8a135fbeb890a63d336df2",
       "state": "generated"
     },
     ".gitignore": {
@@ -102,11 +102,11 @@
       "state": "generated"
     },
     "COVERAGE.md": {
-      "sha256": "fc396224c942d58db3a2c99276e0d4f2a8ac87e03ea68e4fc4baffb32919ce16",
+      "sha256": "6d13e7b0eb8adb83def6deed998e40a310653c62899d97fa8a445b2f851a298e",
       "state": "generated"
     },
     "dev.toolfactory/coverage.json": {
-      "sha256": "76d851a71b21d1f8063c011c2c6b2b1e28b55edb67a75e6cbb9673a7da0720cc",
+      "sha256": "4acdf12b0cf611162a232064724e10d848b6b30c43ec30807972d516f5021f6b",
       "state": "generated"
     },
     "dev.toolfactory/inspector.json": {
@@ -156,7 +156,7 @@
       "state": "generated"
     },
     "hosts/browser/package.json": {
-      "sha256": "4de0b5df88ef7e64e780e490ca5b7f05cfcd7b17485f2043ac1a0538efbdb879",
+      "sha256": "6088a5639e839192ebe66d3d4136f2592897e7fba88d6bec7615f610c4762e4b",
       "state": "generated",
       "keys": [
         "name",
@@ -193,7 +193,7 @@
       "state": "generated"
     },
     "hosts/browser/TARGETS.md": {
-      "sha256": "214c44810d3d22987b3dd51b794b8dd0dc5d066bf444a17d3a011426a5e71668",
+      "sha256": "6369d0ac87b2cda8ce5e53750f223d2aafa9a6e702aa3bad3066cd69e21a9b25",
       "state": "generated"
     },
     "hosts/browser/tests/background.test.ts": {
@@ -243,7 +243,7 @@
       "state": "generated"
     },
     "hosts/openclaw/openclaw.plugin.json": {
-      "sha256": "69d6ffbe1b285dd705a8dd3164204cf80eb577c650277595558f17095c8e5855",
+      "sha256": "298014328781b3179f474c1d75237cb99a90c4530ae019dd52f112c3cf79ce95",
       "state": "generated",
       "keys": [
         "id",
@@ -262,7 +262,7 @@
       ]
     },
     "hosts/openclaw/package.json": {
-      "sha256": "7a595fea8575cc8ae00600e61050a2bd539bf8d7348b44d78b4bb4a3c4975dc3",
+      "sha256": "c4801bb944203a05c5b0671a0d95c1d9a2459deee38597fb91ce88bfde242dff",
       "state": "generated",
       "keys": [
         "name",
@@ -294,15 +294,15 @@
       ]
     },
     "hosts/openclaw/README.md": {
-      "sha256": "42fe3dc2a2ad17e80997142743e02fa50b63cdb2609c4c4be29ee1a2c3f6d2a8",
+      "sha256": "f2df5c404acb9644626bf471e2088ba00108e47e5ff1f48a2f324be2e2a847fd",
       "state": "generated"
     },
     "hosts/openclaw/skills/vutoolkit/SKILL.md": {
-      "sha256": "e31d24010622adb6cb14c9a5d69a67a2861250ca322e85a7c004e0db9264592c",
+      "sha256": "f8b7e5d63da5fde25524df5207327ddf2578cb3b34cf17cce10649946776895a",
       "state": "generated"
     },
     "hosts/openclaw/src/index.test.ts": {
-      "sha256": "c99e56193e9164d12cbe94010fe6f7f3c389f5a3c45cb4a0056bdd5fd7d41ad9",
+      "sha256": "397d7750fb6c9959cdc5248d28184bd3dca7dd8c9a2f4d3bcc70a79bbf19fa53",
       "state": "generated"
     },
     "hosts/openclaw/src/index.ts": {
@@ -318,7 +318,7 @@
       "state": "generated"
     },
     "package.json": {
-      "sha256": "b3a5e2f53e94116cd678a446080c7b82a5e7359334010a93206d049d742e083a",
+      "sha256": "89802bffeac9da258fc93bbd2c4ec2fbff3bb9b33b4005b1ac81003056ed1011",
       "state": "generated",
       "keys": [
         "name",
@@ -334,7 +334,7 @@
       ]
     },
     "README.md": {
-      "sha256": "b1b71714a843cac8cc42c4be8c68ac7b5c65632cff4b1063856fe5d599ca3f00",
+      "sha256": "0b218cf283284d83f6a1b123290ff196887bbb8a592fb2a391cf6f49798eb712",
       "state": "generated",
       "regions": [
         {
@@ -354,7 +354,7 @@
       ]
     },
     "skills/vutoolkit/SKILL.md": {
-      "sha256": "eeec42942fc8c99bda72c906611a84f80538d6ce327f7d9ec8ae8e3921d77241",
+      "sha256": "c5d4eac81c4a86dad5fbdedf6e37dbdf6067a473e81e9600a2ddbc6f93f6b5d8",
       "state": "generated",
       "regions": [
         {
@@ -368,7 +368,7 @@
       ]
     },
     "src/toolfactory/cli.ts": {
-      "sha256": "326042f82b796b708bc9438f0c60b22e87d4eae8f2f6b3f69ebf0afc5df54857",
+      "sha256": "7157477d655a79774e83f940e916729c2cfdc1f012701bbea69f6125e403d53f",
       "state": "generated"
     },
     "src/toolfactory/config.ts": {
@@ -376,7 +376,7 @@
       "state": "generated"
     },
     "src/toolfactory/mcp.ts": {
-      "sha256": "223baee4251bff8b0ba9ae061a1af2f4dd7995dc07c7dd51c0bb93e548ac185d",
+      "sha256": "a4666d30ce3003d489b88000ff7f584a74838cfd0558c1843f44b86807a2fe6b",
       "state": "generated"
     },
     "src/toolfactory/types.ts": {
@@ -440,7 +440,7 @@
       "state": "generated"
     },
     "web/src/ops.json": {
-      "sha256": "de90e97687e1551344f6d373d59b7d44704a90e9c9b37bde955d99f9f11e8f55",
+      "sha256": "61395247bced59500d60caed22944a1f88abbbfd2c939c78be8406bc444f1260",
       "state": "generated"
     },
     "web/src/schema-form.tsx": {
