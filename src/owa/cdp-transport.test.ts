@@ -23,7 +23,7 @@ describe("tokenFromRequest", () => {
 });
 
 /** A fake tab: Outlook sends its startup data and one service request once navigated. */
-function fakeTab(opts: { token?: string; mailbox?: string; landAt?: string }) {
+function fakeTab(opts: { token?: string; mailbox?: string; landAt?: string; bodyDelayMs?: number }) {
   const listeners: Array<(method: string, params: Record<string, unknown>) => void> = [];
   const listener = (method: string, params: Record<string, unknown>) => { for (const l of listeners) l(method, params); };
   let url = "about:blank";
@@ -42,6 +42,7 @@ function fakeTab(opts: { token?: string; mailbox?: string; landAt?: string }) {
         return {};
       }
       if (method === "Network.getResponseBody") {
+        if (opts.bodyDelayMs) await new Promise((r) => setTimeout(r, opts.bodyDelayMs));
         return { base64Encoded: false, body: JSON.stringify({ owaUserConfig: { SessionSettings: { UserPrincipalName: opts.mailbox } } }) };
       }
       return {};
@@ -75,6 +76,15 @@ describe("cdpOwaTransport", () => {
     const { t } = transport(fakeTab({ token: jwt(later()), mailbox: "someone@else.edu" }));
     await expect(t.token(false)).rejects.toMatchObject({ code: "OUTLOOK_ACCOUNT_MISMATCH" });
   });
+  it("refuses the token when Outlook never confirms whose mailbox it is", async () => {
+    const { t } = transport(fakeTab({ token: jwt(later()) }));
+    await expect(t.token(false)).rejects.toMatchObject({ code: "OWA_ACCOUNT_UNCONFIRMED" });
+  }, 10_000);
+  it("waits for startup data that arrives after the token", async () => {
+    const token = jwt(later());
+    const { t } = transport(fakeTab({ token, mailbox: "student@vanderbilt.edu", bodyDelayMs: 800 }));
+    expect((await t.token(false)).token).toBe(token);
+  }, 10_000);
   it("says where the browser ended when Outlook sent no token", async () => {
     const { t } = transport(fakeTab({ landAt: "https://outlook.cloud.microsoft/mail/" }));
     await expect(t.token(false)).rejects.toMatchObject({ code: "OWA_NO_TOKEN" });

@@ -21,6 +21,7 @@ const SERVICE = /^https:\/\/(outlook\.(?:cloud\.microsoft|office\.com|office365\
 /** A token this close to expiry is replaced before use. */
 const MARGIN_MS = 5 * 60_000;
 const WAIT_MS = 45_000;
+const CONFIRM_MS = 5_000;
 const LOAD_MS = 30_000;
 
 export interface CdpOwaOptions {
@@ -113,8 +114,14 @@ export function cdpOwaTransport(opts: CdpOwaOptions): OwaTransport {
         try { if (at) origin = new URL(at).origin; } catch { /* keep the default */ }
         throw new OwaError("OWA_NO_TOKEN", `Outlook did not sign in in the browser (it ended on ${origin}).`);
       }
-      // Throws OUTLOOK_ACCOUNT_MISMATCH when Outlook opened another account's mailbox.
-      if (startup() === undefined) opts.log?.("owa: Outlook's startup data was not seen; mailbox account not confirmed");
+      // The token alone does not say whose mailbox it opens: hand it out only once Outlook's own
+      // startup data names the configured account. startup() throws OUTLOOK_ACCOUNT_MISMATCH for
+      // another account's mailbox; its body is read asynchronously, so give it a moment to arrive.
+      const confirmBy = Math.max(deadline, Date.now() + Math.min(CONFIRM_MS, opts.waitMs ?? WAIT_MS));
+      while (startup() === undefined && Date.now() < confirmBy) await sleep(250);
+      if (startup() !== true) {
+        throw new OwaError("OWA_ACCOUNT_UNCONFIRMED", "Outlook opened in the browser, but its startup data never confirmed which mailbox it is, so its token was not used.");
+      }
       opts.log?.("owa: took a fresh Outlook token from the signed-in browser");
       return found;
     });
