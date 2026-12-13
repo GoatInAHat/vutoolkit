@@ -4,6 +4,11 @@ Notable user-facing changes are recorded here. Published versions and artifacts 
 
 ## Unreleased
 
+## 0.9.0
+
+- Outlook mail and calendar tools on every surface, the OpenClaw plugin included: `mail.search`, `mail.read`, `mail.folders`, `calendar.view`, `owa.actions`, `owa.describe` and `owa.call` were only in the Railway kit. Outside it they now get Outlook's token from the signed-in browser the sign-in ceremonies already use (OpenClaw's managed browser, or `VUTOOLKIT_CDP_URL`) over CDP: when no token is fresh, Outlook is opened in a background tab, the Vanderbilt and Microsoft sessions from the vault are put into that browser first, the token is taken from Outlook's own request and the tab closed. A mailbox other than the configured student's is refused. The Railway kit keeps its own browser transport. `VUTOOLKIT_OWA=0` and `VUTOOLKIT_OWA_WRITES=0` work as before.
+- `degree.compare` compares dated degree scenarios, and planning no longer counts a repeated course twice.
+
 ## 0.8.0
 
 - `request` works on Brightspace's Valence API (`/d2l/api/...`). Brightspace answers an API call that carries no Brightspace session with 403 instead of sending it to sign in, and its own pages send every API call with a CSRF token. `request` now does what those pages do for brightspace.vanderbilt.edu and any `/d2l/` URL on a Vanderbilt host: it signs in to Brightspace through its own login page when needed, takes Brightspace's token from `/d2l/lp/auth/xsrf-tokens` and sends it as `X-Csrf-Token` (unless the caller set one). The Brightspace sign-in is kept in the process for 15 minutes so a run of calls signs in once; a 401 or 403 on a kept sign-in signs in again once.

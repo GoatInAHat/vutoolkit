@@ -3,8 +3,9 @@
  * - owa.actions, owa.describe, owa.call: every action of the generated catalog, called as is.
  * - mail.search, mail.read, mail.folders, calendar.view: the common reads, with flat output and
  *   paging behind a cursor.
- * They need a signed-in browser to supply Outlook's token, so the Railway kit adds them next to
- * its browser.* tools (deploy/railway/server.mjs) rather than to every surface.
+ * They need a signed-in browser to supply Outlook's token: every surface gets them over CDP
+ * (browser-host.ts, added in src/ops.ts), and the Railway kit swaps in its Playwright transport
+ * (deploy/railway/server.mjs).
  */
 import { z } from "zod";
 import { accessOf, catalogSource, describeAction, describeType, knownAction, listActions } from "./catalog.js";

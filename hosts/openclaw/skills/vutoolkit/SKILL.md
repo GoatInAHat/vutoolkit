@@ -41,6 +41,14 @@ Arguments: `orgUnitId`, `topicId`, `url`, `maxChars`.
 
 `vutoolkit brightspace.file_text --json '<arguments>'` prints a JSON result. MCP tool `brightspace.file_text` on server `vutoolkit` returns the same result as `structuredContent`.
 
+### calendar.view
+
+The student's Outlook calendar between two times (default: the next 7 days): each event's subject, start and end with offset, all-day flag, location, organizer, their response, show-as, and online meeting link. Recurring meetings come back as their single occurrences. Pass nextCursor back for more.
+
+Arguments: `start`, `end`, `limit`, `cursor`.
+
+`vutoolkit calendar.view --json '<arguments>'` prints a JSON result. MCP tool `calendar.view` on server `vutoolkit` returns the same result as `structuredContent`.
+
 ### courses.detail
 
 Read official YES course description and prerequisite text, preserving ambiguous prose as unknown instead of guessing. Course ID and offer number come from courses.search or the official planner. Pass timeoutSeconds: 300 when a sign-in may be needed (integer 1-570; whole-call deadline).
@@ -104,6 +112,52 @@ GPA projection: apply hypothetical grades to individual course attempts and repo
 Arguments: `transcript`, `hypotheticals`, `timeoutSeconds`.
 
 `vutoolkit grades.whatif --json '<arguments>'` prints a JSON result. MCP tool `grades.whatif` on server `vutoolkit` returns the same result as `structuredContent`.
+
+### mail.folders
+
+The student's Outlook mail folders (all levels): id, name, parent, well-known name, total and unread counts.
+
+`vutoolkit mail.folders --json '<arguments>'` prints a JSON result. MCP tool `mail.folders` on server `vutoolkit` returns the same result as `structuredContent`.
+
+### mail.read
+
+One Outlook message by id (from mail.search): sender, recipients, dates, the body as plain text (cut at maxChars) and attachment names. Does not mark it as read.
+
+Arguments: `id`, `maxChars`.
+
+`vutoolkit mail.read --json '<arguments>'` prints a JSON result. MCP tool `mail.read` on server `vutoolkit` returns the same result as `structuredContent`.
+
+### mail.search
+
+Find messages in one Outlook folder (default inbox), newest first, by words in the subject or body, sender, unread, and received date. Returns id, subject, sender, received time, preview, read and attachment flags; pass nextCursor back to get the next page. Reading never marks mail as read.
+
+Arguments: `query`, `from`, `folder`, `unreadOnly`, `since`, `until`, `limit`, `cursor`.
+
+`vutoolkit mail.search --json '<arguments>'` prints a JSON result. MCP tool `mail.search` on server `vutoolkit` returns the same result as `structuredContent`.
+
+### owa.actions
+
+List the Outlook (Exchange) actions owa.call can run: every operation of Microsoft's published EWS schema plus the ones only Outlook on the web uses. Each is marked read or write. Filter by words in the name (e.g. 'item', 'folder', 'calendar', 'rule', 'delegate').
+
+Arguments: `query`, `access`.
+
+`vutoolkit owa.actions --json '<arguments>'` prints a JSON result. MCP tool `owa.actions` on server `vutoolkit` returns the same result as `structuredContent`.
+
+### owa.call
+
+Run any Outlook (Exchange) action as the signed-in student, on Outlook on the web's own service: reads such as FindItem, GetItem, FindConversation, ResolveNames, and writes such as CreateItem, SendItem, UpdateItem, MoveItem, DeleteItem or UpdateInboxRules. Give the request body (owa.describe shows its fields and an example); the envelope, time zone and sign-in are handled. Writes change the real mailbox and cannot be undone here. Results are returned without OWA's __type markers unless raw is set.
+
+Arguments: `action`, `body`, `raw`.
+
+`vutoolkit owa.call --json '<arguments>'` prints a JSON result. MCP tool `owa.call` on server `vutoolkit` returns the same result as `structuredContent`.
+
+### owa.describe
+
+How to call one Outlook action with owa.call: its request fields from Microsoft's EWS schema (choice groups are alternatives), the types they use, the JSON conventions Outlook's service expects, and a checked example body when there is one. Pass `type` to expand one more schema type.
+
+Arguments: `action`, `type`, `depth`.
+
+`vutoolkit owa.describe --json '<arguments>'` prints a JSON result. MCP tool `owa.describe` on server `vutoolkit` returns the same result as `structuredContent`.
 
 ### planner.graph
 

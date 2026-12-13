@@ -10,6 +10,7 @@ every per-browser manifest difference — MV2 against MV3, `background.scripts` 
 | Operation | Chromium (chrome, edge) | Firefox | Safari |
 |---|---|---|---|
 | `brightspace.file_text` | native | native | native |
+| `calendar.view` | native | native | native |
 | `courses.detail` | native | native | native |
 | `courses.search` | native | native | native |
 | `courses.sections` | native | native | native |
@@ -18,6 +19,12 @@ every per-browser manifest difference — MV2 against MV3, `background.scripts` 
 | `degree.graph` | native | native | native |
 | `degree.options` | native | native | native |
 | `grades.whatif` | native | native | native |
+| `mail.folders` | native | native | native |
+| `mail.read` | native | native | native |
+| `mail.search` | native | native | native |
+| `owa.actions` | native | native | native |
+| `owa.call` | native | native | native |
+| `owa.describe` | native | native | native |
 | `planner.graph` | native | native | native |
 | `professors.search` | native | native | native |
 | `record.fetch` | native | native | native |

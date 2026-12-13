@@ -98,6 +98,68 @@
       }
     },
     {
+      "name": "calendar.view",
+      "description": "The student's Outlook calendar between two times (default: the next 7 days): each event's subject, start and end with offset, all-day flag, location, organizer, their response, show-as, and online meeting link. Recurring meetings come back as their single occurrences. Pass nextCursor back for more.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "description": "Start of the range, local to the mailbox's time zone. Default: today.",
+            "type": "string"
+          },
+          "end": {
+            "description": "End of the range. Default: 7 days after start.",
+            "type": "string"
+          },
+          "limit": {
+            "default": 50,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          },
+          "cursor": {
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "nextCursor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "events"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "_meta": {
+        "dev.toolfactory": {
+          "requires": [
+            "net",
+            "secret"
+          ]
+        }
+      }
+    },
+    {
       "name": "courses.detail",
       "description": "Read official YES course description and prerequisite text, preserving ambiguous prose as unknown instead of guessing. Course ID and offer number come from courses.search or the official planner. Pass timeoutSeconds: 300 when a sign-in may be needed (integer 1-570; whole-call deadline).",
       "inputSchema": {
@@ -1238,6 +1300,383 @@
       },
       "annotations": {
         "readOnlyHint": true
+      },
+      "_meta": {
+        "dev.toolfactory": {
+          "requires": [
+            "net",
+            "secret"
+          ]
+        }
+      }
+    },
+    {
+      "name": "mail.folders",
+      "description": "The student's Outlook mail folders (all levels): id, name, parent, well-known name, total and unread counts.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "folders": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          }
+        },
+        "required": [
+          "folders"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "_meta": {
+        "dev.toolfactory": {
+          "requires": [
+            "net",
+            "secret"
+          ]
+        }
+      }
+    },
+    {
+      "name": "mail.read",
+      "description": "One Outlook message by id (from mail.search): sender, recipients, dates, the body as plain text (cut at maxChars) and attachment names. Does not mark it as read.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "maxChars": {
+            "default": 20000,
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 200000
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "_meta": {
+        "dev.toolfactory": {
+          "requires": [
+            "net",
+            "secret"
+          ]
+        }
+      }
+    },
+    {
+      "name": "mail.search",
+      "description": "Find messages in one Outlook folder (default inbox), newest first, by words in the subject or body, sender, unread, and received date. Returns id, subject, sender, received time, preview, read and attachment flags; pass nextCursor back to get the next page. Reading never marks mail as read.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "description": "Words to find in the subject or body (one phrase, case-insensitive substring).",
+            "type": "string"
+          },
+          "from": {
+            "description": "Part of the sender's name or address.",
+            "type": "string"
+          },
+          "folder": {
+            "default": "inbox",
+            "description": "A well-known folder (inbox, sentitems, drafts, archive, deleteditems, junkemail) or a folder id from mail.folders.",
+            "type": "string"
+          },
+          "unreadOnly": {
+            "default": false,
+            "type": "boolean"
+          },
+          "since": {
+            "description": "Received at or after this date or date-time.",
+            "type": "string"
+          },
+          "until": {
+            "description": "Received before this date or date-time.",
+            "type": "string"
+          },
+          "limit": {
+            "default": 25,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "cursor": {
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "total": {
+            "type": "number"
+          },
+          "nextCursor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "messages"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "_meta": {
+        "dev.toolfactory": {
+          "requires": [
+            "net",
+            "secret"
+          ]
+        }
+      }
+    },
+    {
+      "name": "owa.actions",
+      "description": "List the Outlook (Exchange) actions owa.call can run: every operation of Microsoft's published EWS schema plus the ones only Outlook on the web uses. Each is marked read or write. Filter by words in the name (e.g. 'item', 'folder', 'calendar', 'rule', 'delegate').",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "description": "Words that must all appear in the action name or its protocol, e.g. 'find item'.",
+            "type": "string"
+          },
+          "access": {
+            "type": "string",
+            "enum": [
+              "read",
+              "write"
+            ]
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "actions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "action": {
+                  "type": "string"
+                },
+                "access": {
+                  "type": "string",
+                  "enum": [
+                    "read",
+                    "write"
+                  ]
+                },
+                "source": {
+                  "type": "string"
+                },
+                "spec": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "action",
+                "access",
+                "source"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "writesEnabled": {
+            "type": "boolean"
+          },
+          "schema": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "actions",
+          "writesEnabled",
+          "schema"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "_meta": {
+        "dev.toolfactory": {
+          "requires": [
+            "net",
+            "secret"
+          ]
+        }
+      }
+    },
+    {
+      "name": "owa.call",
+      "description": "Run any Outlook (Exchange) action as the signed-in student, on Outlook on the web's own service: reads such as FindItem, GetItem, FindConversation, ResolveNames, and writes such as CreateItem, SendItem, UpdateItem, MoveItem, DeleteItem or UpdateInboxRules. Give the request body (owa.describe shows its fields and an example); the envelope, time zone and sign-in are handled. Writes change the real mailbox and cannot be undone here. Results are returned without OWA's __type markers unless raw is set.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "description": "Action name, e.g. FindItem."
+          },
+          "body": {
+            "default": {},
+            "description": "The request body (or a whole {Header, Body} envelope).",
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "raw": {
+            "default": false,
+            "description": "Return the response exactly as Outlook sent it.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "access": {
+            "type": "string",
+            "enum": [
+              "read",
+              "write"
+            ]
+          },
+          "status": {
+            "type": "number"
+          },
+          "response": {}
+        },
+        "required": [
+          "action",
+          "access",
+          "status",
+          "response"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": true
+      },
+      "_meta": {
+        "dev.toolfactory": {
+          "requires": [
+            "net",
+            "secret"
+          ]
+        }
+      }
+    },
+    {
+      "name": "owa.describe",
+      "description": "How to call one Outlook action with owa.call: its request fields from Microsoft's EWS schema (choice groups are alternatives), the types they use, the JSON conventions Outlook's service expects, and a checked example body when there is one. Pass `type` to expand one more schema type.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "description": "Action name, e.g. FindItem.",
+            "type": "string"
+          },
+          "type": {
+            "description": "A schema type to expand, e.g. t:RestrictionType.",
+            "type": "string"
+          },
+          "depth": {
+            "default": 2,
+            "description": "How many levels of referenced types to expand.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "description": {}
+        },
+        "required": [
+          "description"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true
       },
       "_meta": {
         "dev.toolfactory": {
